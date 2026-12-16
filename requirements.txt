@@ -1,0 +1,15 @@
+chromadb
+faster-whisper
+langchain-core
+langchain-ollama
+loguru
+numpy
+Pillow
+pypdf
+pystray
+python-docx
+python-dotenv
+pyttsx3
+rich
+sentence-transformers
+sounddevice
