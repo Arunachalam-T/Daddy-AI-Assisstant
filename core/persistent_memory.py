@@ -132,6 +132,9 @@ class PersistentMemory:
         logger.info(f"Task Added: {task}")
 
     def completeTask(self,task_keyword:str)->str:
+        task_keyword = task_keyword.strip()
+        if not task_keyword:
+            return "Specify a task to complete."
         for task in self.data["tasks"]:
             if task_keyword.lower() in task["task"].lower() and task["status"] == "pending":
                 task["status"] = "completed"
@@ -235,7 +238,8 @@ class PersistentMemory:
             self.addPreference(key, value)
 
     def extract_and_save_task(self, user_text: str):
-        text = user_text.lower().strip()
+        user_text = user_text.strip()
+        text = user_text.lower()
         task_triggers = [
             "remind me to",
             "don't forget to",
@@ -247,7 +251,9 @@ class PersistentMemory:
             "note this:",
         ]
         for trigger in task_triggers:
-            if text.startswith(trigger):
+            if text.startswith(trigger) and (
+                trigger.endswith(":") or text[len(trigger):len(trigger) + 1].isspace()
+            ):
                 task = user_text[len(trigger):].strip()
                 if task:
                     self.addTask(task)

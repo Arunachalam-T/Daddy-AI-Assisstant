@@ -32,3 +32,11 @@ class MemoryTests(unittest.TestCase):
         self.assertEqual(self.memory.getEveryPreferences(), [])
         self.memory.extract_and_save_preference("Please CALL ME JoAnn!")
         self.assertEqual(self.memory.getPreference("user_name"), "JoAnn")
+
+    def test_task_boundaries_and_completion(self):
+        self.memory.extract_and_save_task("remember tomorrow")
+        self.memory.extract_and_save_task("  remind me to Call Sam")
+        self.memory.completeTask(" ")
+        self.assertEqual([t["task"] for t in self.memory.getPendingTasks()], ["Call Sam"])
+        self.memory.completeTask("sam")
+        self.assertEqual(self.memory.getPendingTasks(), [])
