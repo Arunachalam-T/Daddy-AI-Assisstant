@@ -1,4 +1,5 @@
 import json
+import re
 from datetime import datetime
 from pathlib import Path
 from loguru import logger
@@ -222,10 +223,9 @@ class PersistentMemory:
         elif "keep it short" in text or "be brief" in text or "be concise" in text:
             prefs.append(("response_style", "concise"))
 
-        if "call me " in text:
-            name = text.split("call me ")[-1].strip().split()[0]
-            prefs.append(("user_name", name))
-
+        match = re.search(r"\bcall me\s+([^\s,.!?]+)", user_text, re.IGNORECASE)
+        if match:
+            prefs.append(("user_name", match.group(1)))
         if "reply in malayalam" in text or "speak in malayalam" in text:
             prefs.append(("language", "malayalam"))
         elif "reply in english" in text or "speak in english" in text:

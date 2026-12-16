@@ -26,3 +26,9 @@ class MemoryTests(unittest.TestCase):
         self.assertEqual(saved.getRecentConversations(), [])
         self.assertEqual(saved.getPreference("NAME"), "Sam")
         self.assertEqual(saved.getPendingTasks()[0]["task"], "submit report")
+
+    def test_name_requires_a_value_and_preserves_case(self):
+        self.memory.extract_and_save_preference("call me   ")
+        self.assertEqual(self.memory.getEveryPreferences(), [])
+        self.memory.extract_and_save_preference("Please CALL ME JoAnn!")
+        self.assertEqual(self.memory.getPreference("user_name"), "JoAnn")
