@@ -72,7 +72,7 @@ class WordAgent(BaseAgent):
     def resolve_path(self, folder: str) -> Path:
         folder = folder.strip()
         for alias, full_path in SHORTCUTS.items():
-            if folder.lower().startswith(alias):
+            if folder.lower() == alias or folder.lower().startswith((alias + "/", alias + "\\")):
                 remainder = folder[len(alias):].lstrip("/\\")
                 if remainder:
                     return Path(full_path) / remainder
