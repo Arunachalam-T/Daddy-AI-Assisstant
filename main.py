@@ -28,7 +28,7 @@ def print_banner():
     console.print(Panel(
         f"[bold cyan]{ASSISTANT_NAME} - Personal AI Assistant[/bold cyan]\n"
         f"[dim]Powered by Llama 3.2 | Running 100% locally[/dim]\n"
-        f"[dim]Commands: 'switch' = toggle voice/text | 'clear' = reset memory | 'quit' = exit[/dim]",
+        f"[dim]Commands: 'switch' = switch text/wake | 'clear' = reset memory | 'quit' = exit[/dim]",
         border_style="bold cyan"
     ))
 
@@ -85,7 +85,6 @@ def handleSpecialCommands(userInput:str,mode:str,memory:ConversationMemory,persi
     if cmd in ["quit","exit","bye"]:
         byeText = "Tata Bye Bye See You!"
         console.print(f"[cyan]{ASSISTANT_NAME}: {byeText}[/cyan]")
-        speech_output.speak(byeText)
         sys.exit(0)
     
     if cmd=="clear":
@@ -192,8 +191,10 @@ def runWakeWordMode(llm:LLMCore,speech_input:SpeechInput,speech_output:SpeechOut
 
         console.print(f"[bold green]You said:[/bold green] {user_input}")
 
-        is_special, _, _ = handleSpecialCommands(user_input, "wake", memory,persistent,speech_input, wakeword, speech_output)
+        is_special, next_mode, speech_input = handleSpecialCommands(user_input, "wake", memory,persistent,speech_input, wakeword, speech_output)
 
+        if next_mode != "wake":
+            return next_mode, speech_input
         if is_special:
             console.print(f"[dim]Listening for wake word: 'Hey Daddy'...[/dim]")
             continue
@@ -209,10 +210,12 @@ def runTextMode(llm:LLMCore,speech_input:SpeechInput,speech_output:SpeechOutput,
         if not user_input:
             continue
 
-        is_special, _, _ = handleSpecialCommands(
+        is_special, next_mode, speech_input = handleSpecialCommands(
             user_input, "text", memory,persistent,
             speech_input, wakeword, speech_output
         )
+        if next_mode != "text":
+            return next_mode, speech_input
         if is_special:
             continue
 
@@ -230,10 +233,12 @@ def runVoiceMode(llm:LLMCore,speech_input:SpeechInput,speech_output:SpeechOutput
 
         console.print(f"[bold green]You said:[/bold green] {user_input}")
 
-        is_special, _, _ = handleSpecialCommands(
+        is_special, next_mode, speech_input = handleSpecialCommands(
             user_input, "voice", memory,persistent,
             speech_input, wakeword, speech_output
         )
+        if next_mode != "voice":
+            return next_mode, speech_input
         if is_special:
             continue
 
@@ -276,13 +281,13 @@ def main():
     console.print(f"[cyan]{greetings[mode][1]}[/cyan]\n")
     speech_output.speak(greetings[mode][0])
 
+    runners = {"text": runTextMode, "voice": runVoiceMode, "wake": runWakeWordMode}
     try:
-        if mode == "text":
-            runTextMode(llm,speech_input, speech_output, memory,persistent, wakeword,router,fs_agent,word_agent,rag_agent)
-        elif mode == "voice":
-            runVoiceMode(llm, speech_input, speech_output, memory,persistent, wakeword,router,fs_agent,word_agent,rag_agent)
-        elif mode == "wake":
-            runWakeWordMode(llm, speech_input, speech_output, memory,persistent, wakeword,router,fs_agent,word_agent,rag_agent)
+        while True:
+            mode, speech_input = runners[mode](
+                llm, speech_input, speech_output, memory, persistent,
+                wakeword, router, fs_agent, word_agent, rag_agent
+            )
     except KeyboardInterrupt:
         console.print(f"\n[cyan]Daddy wants to leave urgently! Take care bye bye![/cyan]")
     finally:
