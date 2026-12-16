@@ -52,8 +52,12 @@ class Router:
             SystemMessage(content=ROUTER_PROMPT),
             HumanMessage(content=command)
         ]
-        response = self.llm.invoke(messages)
-        decision = response.content.strip().lower()
+        try:
+            response = self.llm.invoke(messages)
+            decision = response.content.strip().lower()
+        except Exception as error:
+            logger.warning(f"Routing failed, falling back to chat: {error}")
+            return "general"
 
         if decision not in ["filesystem","general","word","rag"]:
             logger.warning(f"Router got unexpected decision: '{decision}' — defaulting to general")
