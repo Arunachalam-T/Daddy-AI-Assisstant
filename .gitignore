@@ -111,3 +111,7 @@ coverage.xml
 tmp/
 temp/
 persistent_memory.json
+/memory/
+node_modules/
+*.pem
+*.pfx
