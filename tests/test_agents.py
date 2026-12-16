@@ -29,3 +29,10 @@ class AgentTests(unittest.TestCase):
         self.files.create_files(dict(data, files=["notes.txt", "other.txt"]))
         self.assertEqual((self.root / "notes.txt").read_text(), "original")
         self.assertEqual((self.root / "other.txt").read_text(), "new")
+
+    def test_duplicate_document_keeps_original_title(self):
+        data = {"path": str(self.root), "name": "report.docx", "title": "Original"}
+        self.word.create(data)
+        data["title"] = "Replacement"
+        self.assertIn("already exists", self.word.create(data))
+        self.assertIn("Original", self.word.read(data))

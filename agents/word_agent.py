@@ -116,7 +116,11 @@ class WordAgent(BaseAgent):
         title = data.get("title", data["name"].replace(".docx", ""))
         doc.add_heading(title, level=0)
         doc.add_paragraph("")
-        doc.save(str(doc_path))
+        try:
+            with doc_path.open("xb") as stream:
+                doc.save(stream)
+        except FileExistsError:
+            return f"Document '{doc_path.name}' already exists."
         logger.success(f"Created Word document: {doc_path}")
         return f"Done! '{data['name']}' created in {base.name}."
     
