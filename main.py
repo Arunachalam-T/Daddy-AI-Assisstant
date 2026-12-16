@@ -1,9 +1,7 @@
 from rich.console import Console
 from rich.panel import Panel
-from rich.text import Text
 from loguru import logger
 import sys
-import os
 
 from core.llm import LLMCore
 from core.memory import ConversationMemory
@@ -16,7 +14,7 @@ from agents.rag_agent import RAGAgent
 from agents.filesystem_agent import FileSystemAgent
 from agents.word_agent import WordAgent
 from core.router import Router
-from config import ASSISTANT_NAME
+from config import ASSISTANT_NAME, OLLAMA_MODEL
 
 logger.remove()
 logger.add("logs/assistant.log",rotation="1MB",level="DEBUG")
@@ -27,7 +25,7 @@ console = Console()
 def print_banner():
     console.print(Panel(
         f"[bold cyan]{ASSISTANT_NAME} - Personal AI Assistant[/bold cyan]\n"
-        f"[dim]Powered by Llama 3.2 | Running 100% locally[/dim]\n"
+        f"[dim]Powered by Ollama | Model: {OLLAMA_MODEL}[/dim]\n"
         f"[dim]Commands: 'switch' = switch text/wake | 'clear' = reset memory | 'quit' = exit[/dim]",
         border_style="bold cyan"
     ))

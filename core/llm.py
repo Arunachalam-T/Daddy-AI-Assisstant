@@ -11,7 +11,7 @@ Rules:
 - Be concise and clear. Don't over-explain unless asked.
 - If you don't know something, say so honestly.
 - If you have doubt on something, ask an appropriate question.
-- You are running 100% locally — no internet, full privacy.
+- Do not promise privacy or offline operation. The Ollama endpoint is configurable.
 - When the user asks you to do something on their computer, confirm before doing it.
 - Use the memory context below to personalise your responses.
 - If the user has a preferred name, use it.
@@ -27,7 +27,7 @@ class LLMCore:
         logger.info(f"Connecting to OLLAMA Model {OLLAMA_MODEL}")
         try:
             self.llm = ChatOllama(model=OLLAMA_MODEL,base_url=OLLAMA_BASE_URL,temperature=0.7)
-            logger.success(f"Successfully connected to OLLAMA Model {OLLAMA_MODEL}")
+            logger.success(f"Configured Ollama client for {OLLAMA_MODEL}")
         except Exception as e:
             logger.error(f"Failed to connect to Ollama: {e}")
             raise
@@ -47,11 +47,11 @@ class LLMCore:
                     messages.append(AIMessage(content=msg["content"]))
             messages.append(HumanMessage(content=user_input))
 
-            logger.debug("Sending to Llama")
+            logger.debug("Sending to Ollama")
             response = self.llm.invoke(messages)
             reply = response.content
 
-            logger.debug(f"Llama replied: {reply[:80]}...")
+            logger.debug("Model response received")
             return reply
         except Exception as e:
             logger.error(f"LLM error: {e}")
