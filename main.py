@@ -132,11 +132,13 @@ def handleSpecialCommands(userInput:str,mode:str,memory:ConversationMemory,persi
         return True, mode, speech_input
     
     if cmd == "clear conversations":
+        memory.clearMemory()
         result = persistent.clearConversations()
         console.print(f"[yellow]{result}[/yellow]\n")
         return True, mode, speech_input
     
     if cmd == "clear all memory":
+        memory.clearMemory()
         result = persistent.clearAll()
         console.print(f"[yellow]{result}[/yellow]\n")
         return True, mode, speech_input
