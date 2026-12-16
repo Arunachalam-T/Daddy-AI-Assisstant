@@ -40,10 +40,27 @@ class PersistentMemory:
             try:
                 with open(MEMORY_FILE,"r",encoding="utf-8") as f:
                     data = json.load(f)
-                    logger.success("Json file loaded successfully!")
+                    if not isinstance(data, dict):
+                        raise ValueError("Expected a memory object")
+                    for key, default in self.default_data().items():
+                        if not isinstance(data.setdefault(key, default), type(default)):
+                            raise ValueError(f"Invalid memory field: {key}")
+                    fields = {
+                        "tasks": ("task", "status", "timestamp"),
+                        "preferences": ("key", "value"),
+                        "conversations": ("role", "content"),
+                    }
+                    for key, required in fields.items():
+                        for row in data[key]:
+                            if not isinstance(row, dict) or not all(
+                                isinstance(row.get(field), str) for field in required
+                            ):
+                                raise ValueError(f"Invalid entry in {key}")
                     return data
-            except Exception as e:
-                logger.error(f"Json file failed to load: {e}")
+            except (OSError, ValueError) as error:
+                raise RuntimeError(
+                    f"Cannot load {MEMORY_FILE}. Back it up and repair it before restarting."
+                ) from error
         return self.default_data()
     
     def save(self):

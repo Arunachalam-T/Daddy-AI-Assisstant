@@ -40,3 +40,16 @@ class MemoryTests(unittest.TestCase):
         self.assertEqual([t["task"] for t in self.memory.getPendingTasks()], ["Call Sam"])
         self.memory.completeTask("sam")
         self.assertEqual(self.memory.getPendingTasks(), [])
+
+    def test_partial_memory_gets_defaults(self):
+        self.path.write_text('{"summary": "older notes"}')
+        restored = storage.PersistentMemory()
+        self.assertEqual(restored.getSummary(), "older notes")
+        self.assertEqual(restored.getPendingTasks(), [])
+
+    def test_invalid_memory_is_preserved(self):
+        for invalid in ("{", "[]", '{"tasks": [{}]}'):
+            self.path.write_text(invalid)
+            with self.assertRaisesRegex(RuntimeError, "repair"):
+                storage.PersistentMemory()
+            self.assertEqual(self.path.read_text(), invalid)
