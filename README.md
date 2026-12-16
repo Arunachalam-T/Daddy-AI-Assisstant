@@ -1,10 +1,29 @@
 # DADDY — Personal AI Assistant
 
-> A fully local, 100% free, voice-controlled personal AI assistant that runs entirely on your Windows 11 laptop. No cloud. No subscriptions. No internet required. Everything — the AI brain, speech recognition, text-to-speech, memory, and document processing — runs on your own machine.
+Daddy is a Windows 11 assistant for people who switch between a file manager, Word documents and personal notes while working. It offers one text or voice interface for finding files, editing documents, asking questions about a local collection and tracking tasks.
 
----
+**Try it safely** with a disposable folder and sample documents. File operations can run immediately, including permanent deletion. The model can misinterpret a request or select the wrong path.
 
 Based on [Project_DADDY by Rajeev260806](https://github.com/Rajeev260806/Project_DADDY/tree/ca26bfd), shared with permission. This copy excludes personal memory and original Git history.
+
+## System architecture
+
+1. `main.py` reads typed input or transcripts from Faster-Whisper. Special commands such as `my tasks` bypass the model.
+2. For other requests, `core/router.py` uses LangChain and Ollama to select chat, filesystem, Word or document retrieval. The agents parse natural language into actions. A failed routing request falls back to chat, which still needs Ollama.
+3. Document indexing splits text into chunks, embeds them with MiniLM and saves them in ChromaDB. The retrieval agent supplies relevant chunks to the model for answers.
+4. Chat combines in-session messages with a saved summary, recent exchanges, preferences and pending tasks. The console displays the result and pyttsx3 reads it aloud.
+
+## First session
+
+After [setup](#setup-guide), run `python launcher.py --notray` from the repository root and select `1`. Try these in order.
+
+| Input | Expected behavior |
+| --- | --- |
+| `Remind me to submit the report` | Records a pending task |
+| `my tasks` | Lists pending tasks including the report |
+| `complete task report` | Completes the first pending match |
+| `memory status` | Shows counts and whether there is a summary |
+| `quit` | Saves memory and exits the assistant loop |
 
 ## Table of Contents
 
@@ -27,7 +46,7 @@ Based on [Project_DADDY by Rajeev260806](https://github.com/Rajeev260806/Project
 
 ## Features
 
-- **100% Local & Private** — Nothing leaves your computer. No API keys needed.
+- **Local inference by default** — Uses Ollama on localhost without an API key.
 - **Wake Word Detection** — Say *"Hey Daddy"* to activate Daddy hands-free.
 - **Three Input Modes** — Wake word, voice, or text — switch anytime.
 - **File System Control** — Create, delete, move, rename, find files and folders using natural language.
@@ -63,12 +82,14 @@ Based on [Project_DADDY by Rajeev260806](https://github.com/Rajeev260806/Project
 ## Project Structure
 
 ```
-Daddy-assistant/
+Daddy-AI-Assisstant/
 │
 ├── launcher.py                  ← Main entry point — run this
 ├── startup.py                   ← Windows auto-start manager
 ├── main.py                      ← Daddy's core loop
 ├── config.py                    ← Settings and environment variables
+├── .env.example   ← Copy to .env for local overrides
+├── tests/         ← Offline regression tests
 ├── .env                         ← Model name, URL, assistant name
 ├── requirements.txt
 │
@@ -185,12 +206,6 @@ With venv activated:
 pip install -r requirements.txt
 ```
 
-Then install Playwright browser support:
-
-```cmd
-playwright install chromium
-```
-
 ---
 
 ### Step 7 — Configure the `.env` File
@@ -207,7 +222,7 @@ You can change `ASSISTANT_NAME` to anything you like.
 
 ---
 
-### Step 8 — Create the Tray Icon
+### Step 8 — Regenerate the bundled tray icon (optional)
 
 Run this once to generate Daddy's system tray icon:
 
@@ -266,7 +281,7 @@ python main.py
 
 ### Option 2 — Launch with System Tray (Recommended)
 
-Launches Daddy in the background with a tray icon. Auto-starts in wake word mode:
+Launches the tray icon and assistant. Keep the console available for the mode prompt.
 
 ```cmd
 python launcher.py
@@ -293,7 +308,7 @@ Choose input mode:
 Enter 1, 2 or 3:
 ```
 
-When launched via `launcher.py`, Daddy automatically starts in **wake word mode**.
+The launcher uses the same mode prompt. Select `3` for wake word mode.
 
 ---
 
@@ -817,7 +832,7 @@ When launched via `python launcher.py`, a custom icon appears in your Windows sy
 2. Right-click the tray icon
 3. Click **Enable Auto-Start**
 
-Daddy will now launch automatically every time Windows boots, directly in wake word mode.
+The launcher is registered for Windows sign-in. The assistant still expects a mode selection.
 
 ### Disable Auto-Start
 
@@ -847,16 +862,28 @@ Daddy will now launch automatically every time Windows boots, directly in wake w
 
 ---
 
-## Privacy
+## Tests
 
-- All processing happens locally on your machine
-- No data is sent to any external server
-- No API keys required
-- ChromaDB telemetry is explicitly disabled
-- Whisper, Llama, and sentence-transformers all run fully offline
-- Your documents, memory, and conversations never leave your laptop
+Use Python 3.11 with the dependencies installed. From the repository root run
 
----
+```cmd
+python -m unittest discover -s tests -v
+```
+
+Tests use temporary directories for memory and file operations. They simulate model responses and audio services. Check live speech, tray startup, retrieval and model quality separately on Windows.
+
+## Privacy and limitations
+
+- Setup and first use may download models. Even text mode initializes speech output, wake detection and retrieval. A working Ollama server is required for model requests.
+- The default endpoint is local. Changing `OLLAMA_BASE_URL` can send prompts, history and document excerpts to another machine. Chroma telemetry is disabled in the application.
+- Treat `logs/`, `memory/` and `knowledge/` as private. Clearing conversations leaves tasks, preferences, logs and indexed documents intact. If memory cannot load, back up `memory/persistent_memory.json` before repairing it.
+- Tasks are a checklist without timed notifications. Spoken names and folder shortcuts may resolve incorrectly, especially with redirected Windows folders.
+
+## Future improvements
+
+- Preview destructive operations and require confirmation of the resolved paths.
+- Load audio and indexing models on demand to reduce text-mode startup time.
+- Add an integration suite with a local Ollama server and a small reference document collection.
 
 ## License
 
@@ -875,5 +902,3 @@ This project is open source and free to use for personal and educational purpose
 - [pystray](https://github.com/moses-palmer/pystray) — System tray support
 
 ---
-
-*Built with Python — 100% local, 100% private, 100% yours.*
