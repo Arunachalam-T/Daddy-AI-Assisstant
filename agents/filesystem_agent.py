@@ -230,7 +230,11 @@ class FileSystemAgent(BaseAgent):
         target   = base_url / data["name"]
         content  = data.get("content", "")
         base_url.mkdir(parents=True, exist_ok=True)
-        target.write_text(content, encoding="utf-8")
+        try:
+            with target.open("x", encoding="utf-8") as stream:
+                stream.write(content)
+        except FileExistsError:
+            return f"File '{target.name}' already exists."
         logger.success(f"Created file: {target}")
         return f"Done! File '{data['name']}' created in {base_url.name}."
 
@@ -316,13 +320,13 @@ class FileSystemAgent(BaseAgent):
 
         for filename in files:
             target = base_url / filename
-            if target.exists():
-                skipped.append(filename)
-                continue
             try:
-                target.write_text(content, encoding="utf-8")
+                with target.open("x", encoding="utf-8") as stream:
+                    stream.write(content)
                 created.append(filename)
                 logger.success(f"Created file: {target}")
+            except FileExistsError:
+                skipped.append(filename)
             except Exception as e:
                 failed.append(filename)
                 logger.error(f"Failed to create {filename}: {e}")

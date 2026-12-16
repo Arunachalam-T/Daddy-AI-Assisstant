@@ -20,3 +20,12 @@ class AgentTests(unittest.TestCase):
         for agent in (self.files, self.word):
             self.assertEqual(agent.resolve_path("homework"), Path.home() / "homework")
             self.assertEqual(agent.resolve_path("HOME/MyWork").name, "MyWork")
+
+    def test_create_preserves_existing_files(self):
+        data = {"path": str(self.root), "name": "notes.txt", "content": "original"}
+        self.files.create_file(data)
+        data["content"] = "new"
+        self.assertIn("already exists", self.files.create_file(data))
+        self.files.create_files(dict(data, files=["notes.txt", "other.txt"]))
+        self.assertEqual((self.root / "notes.txt").read_text(), "original")
+        self.assertEqual((self.root / "other.txt").read_text(), "new")
